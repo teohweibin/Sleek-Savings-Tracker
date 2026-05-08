@@ -1,0 +1,8 @@
+# Firebase logs and cache
+.firebase/
+*-debug.log
+.firebaserc
+
+# Operating System files
+.DS_Store
+Thumbs.db

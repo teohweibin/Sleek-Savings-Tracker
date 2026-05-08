@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication | Sleek Savings Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .auth-container {
+      min-height: calc(100vh - 120px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 40px;
+      border-radius: 8px; /* rounded-lg */
+      background: var(--surface-low);
+      border: 1px solid var(--outline);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--outline);
+      margin-bottom: 30px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 0;
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      border-bottom: 2px solid transparent;
+    }
+
+    .auth-tab.active {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-header h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .auth-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .oauth-options {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .oauth-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--outline);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .oauth-btn:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: var(--secondary);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin: 24px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--outline);
+    }
+
+    .divider:not(:empty)::before {
+      margin-right: .5em;
+    }
+
+    .divider:not(:empty)::after {
+      margin-left: .5em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Navbar -->
+    <header class="navbar">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#121413" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </div>
+        Sleek Savings
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="auth.html" class="btn btn-secondary active">Sign In</a></li>
+      </ul>
+    </header>
+
+    <!-- Auth Center Card -->
+    <div class="auth-container">
+      <div class="auth-card glass-panel">
+        <div class="auth-tabs">
+          <div class="auth-tab active" onclick="switchTab('signin')">Sign In</div>
+          <div class="auth-tab" onclick="switchTab('signup')">Create Account</div>
+        </div>
+
+        <!-- Error Message Banner -->
+        <div id="auth-error" style="display: none; background: rgba(255,110,132,0.1); border: 1px solid rgba(255,110,132,0.3); color: #ff6e84; padding: 12px; border-radius: 4px; font-size: 14px; margin-bottom: 20px; text-align: center;"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signin-form" class="auth-form active">
+          <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p>Access your automated wealth workspace</p>
+          </div>
+
+          <div class="form-group">
+            <label class="label-caps">Email Address</label>
+            <input type="email" id="signin-email" required class="form-control" placeholder="name@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="label-caps">Password</label>
+            <input type="password" id="signin-password" required class="form-control" placeholder="••••••••">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Login</button>
+
+          <div class="divider">Or secure connect with</div>
+
+          <div class="oauth-options">
+            <button type="button" class="oauth-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.24 10.285V13.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.579-7.859-8s3.529-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l2.427-2.334C17.955 2.192 15.34 1 12.24 1 6.12 1 1.16 5.928 1.16 12s4.96 11 11.08 11c6.39 0 10.63-4.444 10.63-10.74 0-.722-.078-1.278-.172-1.975H12.24z"/></svg>
+              Google
+            </button>
+            <button type="button" class="oauth-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </button>
+          </div>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signup-form" class="auth-form">
+          <div class="auth-header">
+            <h2>Initialize Workspace</h2>
+            <p>Start optimizing your personal metrics</p>
+          </div>
+
+          <div class="form-group">
+            <label class="label-caps">Full Name</label>
+            <input type="text" id="signup-name" required class="form-control" placeholder="Jane Doe">
+          </div>
+
+          <div class="form-group">
+            <label class="label-caps">Email Address</label>
+            <input type="email" id="signup-email" required class="form-control" placeholder="name@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="label-caps">Password</label>
+            <input type="password" id="signup-password" required class="form-control" placeholder="Minimum 8 characters">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Sign Up</button>
+
+          <div class="divider">Or initialize with</div>
+
+          <div class="oauth-options">
+            <button type="button" class="oauth-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.24 10.285V13.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.579-7.859-8s3.529-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l2.427-2.334C17.955 2.192 15.34 1 12.24 1 6.12 1 1.16 5.928 1.16 12s4.96 11 11.08 11c6.39 0 10.63-4.444 10.63-10.74 0-.722-.078-1.278-.172-1.975H12.24z"/></svg>
+              Google
+            </button>
+            <button type="button" class="oauth-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2026 Sleek Savings Tracker. Built with the Cinematic Fluid Design System. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { auth } from './firebase-config.js';
+    import { 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+
+    // Global switchTab function exposed to window
+    window.switchTab = function(tab) {
+      const tabs = document.querySelectorAll('.auth-tab');
+      const forms = document.querySelectorAll('.auth-form');
+      
+      tabs.forEach(t => t.classList.remove('active'));
+      forms.forEach(f => f.classList.remove('active'));
+
+      // Clear any past errors
+      document.getElementById('auth-error').style.display = 'none';
+
+      if (tab === 'signin') {
+        tabs[0].classList.add('active');
+        document.getElementById('signin-form').classList.add('active');
+      } else {
+        tabs[1].classList.add('active');
+        document.getElementById('signup-form').classList.add('active');
+      }
+    };
+
+    // If user is already authenticated, automatically redirect them to the dashboard
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.href = 'dashboard.html';
+      }
+    });
+
+    // Read query parameters to switch view on launch
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('signup') === 'true') {
+      window.switchTab('signup');
+    }
+
+    // Handle Sign In submission
+    document.getElementById('signin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value;
+      const password = document.getElementById('signin-password').value;
+      const errorDiv = document.getElementById('auth-error');
+
+      try {
+        errorDiv.style.display = 'none';
+        await signInWithEmailAndPassword(auth, email, password);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        errorDiv.innerText = formatAuthError(err.code);
+        errorDiv.style.display = 'block';
+      }
+    });
+
+    // Handle Sign Up submission
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const displayName = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      const errorDiv = document.getElementById('auth-error');
+
+      if (password.length < 8) {
+        errorDiv.innerText = "Password must be at least 8 characters.";
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      try {
+        errorDiv.style.display = 'none';
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCredential.user, { displayName });
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        errorDiv.innerText = formatAuthError(err.code);
+        errorDiv.style.display = 'block';
+      }
+    });
+
+    function formatAuthError(code) {
+      switch (code) {
+        case 'auth/invalid-email':
+          return 'Please provide a valid email address.';
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          return 'Invalid credentials. Please verify your email and password.';
+        case 'auth/email-already-in-use':
+          return 'This email address is already in use.';
+        case 'auth/weak-password':
+          return 'Weak password. Please use a password with at least 8 characters.';
+        default:
+          return 'An error occurred during authentication. Please try again.';
+      }
+    }
+  </script>
+</body>
+</html>
+</body>
+</html>

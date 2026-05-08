@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Sleek Savings Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Unique Dashboard layout classes */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 40px;
+      margin-bottom: 32px;
+    }
+
+    .welcome-text h1 {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .welcome-text p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Primary stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .stats-card {
+      background: var(--surface-low);
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .stats-card .metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stats-card .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      font-family: var(--font-headline);
+      color: var(--text);
+      transition: color 0.3s ease;
+    }
+
+    .stats-card.highlight .metric-value {
+      color: var(--primary);
+    }
+
+    /* Main Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 992px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Active Goals Island */
+    .island-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .goal-card-item {
+      background: var(--surface-low);
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .goal-card-item:hover {
+      border-color: rgba(254, 197, 251, 0.2);
+    }
+
+    .goal-card-item.near-complete {
+      border-color: rgba(10, 228, 72, 0.3);
+      box-shadow: 0 0 20px rgba(10, 228, 72, 0.05);
+    }
+
+    .goal-title-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .goal-title-row h4 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Transactions & Quick Deposit */
+    .panel {
+      background: var(--surface-low);
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .quick-save-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    .quick-save-btn {
+      background: var(--surface-high);
+      border: 1px solid var(--outline);
+      color: var(--text);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .quick-save-btn:hover {
+      border-color: var(--primary);
+      background: rgba(10, 228, 72, 0.08);
+      color: var(--primary);
+    }
+
+    .transaction-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    .transaction-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--outline);
+    }
+
+    .transaction-table td {
+      padding: 14px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .transaction-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .badge-primary {
+      background: rgba(10, 228, 72, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(10, 228, 72, 0.2);
+    }
+
+    .badge-secondary {
+      background: rgba(254, 197, 251, 0.1);
+      color: var(--secondary);
+      border: 1px solid rgba(254, 197, 251, 0.2);
+    }
+
+    .badge-tertiary {
+      background: rgba(255, 135, 9, 0.1);
+      color: var(--tertiary);
+      border: 1px solid rgba(255, 135, 9, 0.2);
+    }
+
+    .interactive-glow {
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Navbar -->
+    <header class="navbar">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#121413" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </div>
+        Sleek Savings
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="#" id="logout-btn" class="btn btn-ghost" style="font-size: 13px;">Logout</a></li>
+      </ul>
+    </header>
+
+    <!-- Dashboard Subheader -->
+    <div class="dashboard-header">
+      <div class="welcome-text">
+        <p class="label-caps" style="color: var(--primary);">System Online</p>
+        <h1 id="user-greeting">Welcome back, Operator</h1>
+        <p>Interactive tracking active. Metrics are fully synchronized.</p>
+      </div>
+      <div>
+        <span class="label-caps" style="color: var(--secondary); background: rgba(254,197,251,0.08); padding: 8px 16px; border: 1px solid rgba(254,197,251,0.2); border-radius: 4px;">🎯 Saving Optimization: Active</span>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stats-card highlight glass-panel">
+        <div class="interactive-glow"></div>
+        <div class="metric-header">
+          <span class="label-caps" style="color: var(--primary);">Net Savings Balance</span>
+          <span style="color: var(--primary); font-size: 13px;">★ Primary</span>
+        </div>
+        <div class="metric-value" id="net-balance">$42,480.00</div>
+        <p style="color: var(--text-muted); font-size: 12px; margin-top: 8px;">+$1,450.00 deposit calculated today</p>
+      </div>
+
+      <div class="stats-card">
+        <div class="metric-header">
+          <span class="label-caps" style="color: var(--secondary);">Monthly Savings Rate</span>
+          <span style="color: var(--secondary); font-size: 13px;" id="savings-rate-pct">78%</span>
+        </div>
+        <div class="metric-value" style="font-size: 28px;">$3,120 / $4,000</div>
+        <div class="progress-container">
+          <div class="progress-track">
+            <div class="progress-fill" id="monthly-rate-bar" style="width: 78%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="metric-header">
+          <span class="label-caps" style="color: var(--tertiary);">Next Milestone Target</span>
+          <span style="color: var(--tertiary); font-size: 13px;">93.5%</span>
+        </div>
+        <div class="metric-value" style="font-size: 28px;">Tokyo Fund</div>
+        <div class="progress-container">
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 93.5%; background: var(--tertiary);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- Left side: Goals Listing & Goal Creator -->
+      <div>
+        <div class="island-header">
+          <h3 class="headline-md">Active Targets</h3>
+          <span class="label-caps" style="color: var(--text-muted); font-size: 11px;">Categorized Goals</span>
+        </div>
+
+        <div class="goal-card-item near-complete">
+          <div class="goal-title-row">
+            <h4>🇯🇵 Tokyo Travel Escapade</h4>
+            <span class="label-caps" style="color: var(--primary);" id="goal-tokyo-value">$4,800.00 / $5,000.00</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">Prepping for high-end luxury cuisine and street photography exploration.</p>
+          <div class="progress-container">
+            <div class="progress-track">
+              <div class="progress-fill" id="goal-tokyo-bar" style="width: 96%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="goal-card-item">
+          <div class="goal-title-row">
+            <h4>⚡ High-Performance Home Lab Setup</h4>
+            <span class="label-caps" style="color: var(--secondary);" id="goal-lab-value">$1,850.00 / $3,500.00</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">Threadripper build, 128GB RAM, customized water cooling loop.</p>
+          <div class="progress-container">
+            <div class="progress-track">
+              <div class="progress-fill" id="goal-lab-bar" style="width: 52.8%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="goal-card-item">
+          <div class="goal-title-row">
+            <h4>☕ Premium Espresso Station</h4>
+            <span class="label-caps" style="color: var(--tertiary);" id="goal-espresso-value">$680.00 / $1,500.00</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">La Marzocco Linea Micra dual-boiler with professional grinder.</p>
+          <div class="progress-container">
+            <div class="progress-track">
+              <div class="progress-fill" id="goal-espresso-bar" style="width: 45.3%; background: var(--tertiary);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side: Quick-Save and Recent Transactions -->
+      <div>
+        <div class="panel glass-panel">
+          <span class="label-caps" style="color: var(--primary); display: block; margin-bottom: 8px;">Interactive Deposit</span>
+          <h3 class="headline-md" style="margin-bottom: 12px;">Quick Capital Allocation</h3>
+          <p style="color: var(--text-muted); font-size: 13px;">Add funds immediately to your savings balance. Simulates real-time system metrics calculation.</p>
+          
+          <div class="quick-save-options">
+            <button class="quick-save-btn" onclick="addFunds(50)">+$50</button>
+            <button class="quick-save-btn" onclick="addFunds(100)">+$100</button>
+            <button class="quick-save-btn" onclick="addFunds(500)">+$500</button>
+            <button class="quick-save-btn" onclick="addFunds(1000)">+$1k</button>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="label-caps" style="font-size: 10px;">Select Target Goal Destination</label>
+            <select id="goal-destination" class="form-control" style="background: var(--surface-low); color: var(--text); padding: 8px; border: 1px solid var(--outline); border-radius: 4px;">
+              <option value="tokyo">Tokyo Travel Fund</option>
+              <option value="lab">Home Lab Upgrade</option>
+              <option value="espresso">Espresso Station</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="island-header" style="margin-bottom: 12px;">
+            <h3 class="headline-md" style="font-size: 18px;">Recent Ledger</h3>
+            <span class="label-caps" style="font-size: 10px; color: var(--text-muted);">Verified Entries</span>
+          </div>
+
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>MEMO</th>
+                <th>CATEGORY</th>
+                <th style="text-align: right;">AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body">
+              <tr>
+                <td>Allocated to Tokyo Fund</td>
+                <td><span class="badge badge-primary">Primary</span></td>
+                <td style="text-align: right; color: var(--primary); font-weight: 600;">+$450.00</td>
+              </tr>
+              <tr>
+                <td>Bonus Savings Boost</td>
+                <td><span class="badge badge-secondary">Secondary</span></td>
+                <td style="text-align: right; color: var(--primary); font-weight: 600;">+$1,000.00</td>
+              </tr>
+              <tr>
+                <td>La Marzocco Micro Allocation</td>
+                <td><span class="badge badge-tertiary">Tertiary</span></td>
+                <td style="text-align: right; color: var(--primary); font-weight: 600;">+$120.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2026 Sleek Savings Tracker. Built with the Cinematic Fluid Design System. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { auth } from './firebase-config.js';
+    import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+
+    // Route Protection and Greeting updates
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        // Not authenticated -> redirect to sign-in page immediately
+        window.location.href = 'auth.html';
+      } else {
+        // Authenticated -> Customize the greeting using their display name!
+        if (user.displayName) {
+          document.getElementById('user-greeting').innerText = `Welcome back, ${user.displayName}`;
+        } else {
+          document.getElementById('user-greeting').innerText = `Welcome back, ${user.email.split('@')[0]}`;
+        }
+      }
+    });
+
+    // Handle logout button click
+    document.getElementById('logout-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        await signOut(auth);
+        window.location.href = 'index.html';
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
+    });
+
+    let netBalance = 42480;
+    let currentSavingsRateVal = 3120;
+    const monthlyBudgetMax = 4000;
+
+    let tokyoSaved = 4800;
+    const tokyoGoal = 5000;
+
+    let labSaved = 1850;
+    const labGoal = 3500;
+
+    let espressoSaved = 680;
+    const espressoGoal = 1500;
+
+    function addFunds(amount) {
+      // Add to main net balance
+      netBalance += amount;
+      document.getElementById('net-balance').innerText = '$' + netBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Add to monthly rate
+      currentSavingsRateVal += amount;
+      if (currentSavingsRateVal > monthlyBudgetMax) {
+        currentSavingsRateVal = monthlyBudgetMax; // Cap for visual fidelity
+      }
+      const pct = Math.round((currentSavingsRateVal / monthlyBudgetMax) * 100);
+      document.getElementById('savings-rate-pct').innerText = pct + '%';
+      document.getElementById('monthly-rate-bar').style.width = pct + '%';
+
+      // Allocation target destination
+      const dest = document.getElementById('goal-destination').value;
+      let targetName = "";
+      let badgeType = "badge-primary";
+
+      if (dest === 'tokyo') {
+        tokyoSaved += amount;
+        if (tokyoSaved > tokyoGoal) tokyoSaved = tokyoGoal;
+        const tokyoPct = Math.round((tokyoSaved / tokyoGoal) * 100);
+        document.getElementById('goal-tokyo-value').innerText = `$${tokyoSaved.toLocaleString()} / $${tokyoGoal.toLocaleString()}.00`;
+        document.getElementById('goal-tokyo-bar').style.width = tokyoPct + '%';
+        targetName = "Tokyo Travel Fund";
+        badgeType = "badge-primary";
+      } else if (dest === 'lab') {
+        labSaved += amount;
+        if (labSaved > labGoal) labSaved = labGoal;
+        const labPct = Math.round((labSaved / labGoal) * 100);
+        document.getElementById('goal-lab-value').innerText = `$${labSaved.toLocaleString()} / $${labGoal.toLocaleString()}.00`;
+        document.getElementById('goal-lab-bar').style.width = labPct + '%';
+        targetName = "Home Lab Upgrade";
+        badgeType = "badge-secondary";
+      } else if (dest === 'espresso') {
+        espressoSaved += amount;
+        if (espressoSaved > espressoGoal) espressoSaved = espressoGoal;
+        const espressoPct = Math.round((espressoSaved / espressoGoal) * 100);
+        document.getElementById('goal-espresso-value').innerText = `$${espressoSaved.toLocaleString()} / $${espressoGoal.toLocaleString()}.00`;
+        document.getElementById('goal-espresso-bar').style.width = espressoPct + '%';
+        targetName = "Espresso Station";
+        badgeType = "badge-tertiary";
+      }
+
+      // Add record to recent transaction ledger
+      const ledger = document.getElementById('ledger-body');
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td>Allocated to ${targetName}</td>
+        <td><span class="badge ${badgeType}">${badgeType === 'badge-primary' ? 'Primary' : badgeType === 'badge-secondary' ? 'Secondary' : 'Tertiary'}</span></td>
+        <td style="text-align: right; color: var(--primary); font-weight: 600;">+$${amount.toLocaleString()}.00</td>
+      `;
+      ledger.insertBefore(newRow, ledger.firstChild);
+
+      // Keep only last 5 rows for clean visual ledger
+      if (ledger.children.length > 5) {
+        ledger.removeChild(ledger.lastChild);
+      }
+    }
+
+    // Expose addFunds to window for inline onclick execution
+    window.addFunds = addFunds;
+  </script>
+</body>
+</html>
